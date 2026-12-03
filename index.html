@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ajedrez Paso">
+  <meta name="description" content="Aprende a jugar al ajedrez desde cero hasta nivel intermedio paso a paso desde tu móvil.">
+  <title>Ajedrez Paso a Paso</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Barra superior de estado (visible en pestañas principales) -->
+    <header id="top-bar" class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-icon" aria-hidden="true">♞</span>
+        <span class="brand-name">Ajedrez Paso</span>
+      </div>
+      <div class="top-stats">
+        <div class="stat-pill stat-streak" title="Racha de días">
+          <span>🔥</span>
+          <span id="stat-streak">0</span>
+        </div>
+        <div class="stat-pill stat-xp" title="Experiencia total">
+          <span>⚡</span>
+          <span id="stat-xp">0</span>
+        </div>
+        <button id="btn-sound-quick" type="button" class="icon-btn" aria-label="Activar o silenciar sonido">🔊</button>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main id="main-content" class="main-content">
+      <!-- VISTA 1: APRENDER (Ruta estilo Duolingo) -->
+      <section id="view-learn" class="view active" aria-label="Ruta de aprendizaje">
+        <div class="daily-goal-card">
+          <div class="daily-goal-top">
+            <div>
+              <div class="daily-label">Meta de hoy</div>
+              <div class="daily-sub"><span id="daily-xp-text">0</span> / <span id="daily-goal-text">50</span> XP</div>
+            </div>
+            <button id="btn-continue-next" type="button" class="btn-3d btn-primary btn-sm">Continuar</button>
+          </div>
+          <div class="progress-track">
+            <div id="daily-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="install-banner" class="install-banner hidden">
+          <div class="install-banner-text">
+            <strong>Instala la app en tu móvil</strong>
+            <span>Úsala a pantalla completa y sin internet.</span>
+          </div>
+          <button id="btn-install-pwa" type="button" class="btn-3d btn-emerald btn-sm">Instalar</button>
+        </div>
+
+        <div id="learning-path" class="learning-path"></div>
+      </section>
+
+      <!-- VISTA 2: LECCIÓN INTERACTIVA (Pantalla completa) -->
+      <section id="view-lesson" class="view lesson-view hidden" aria-label="Lección activa">
+        <div class="lesson-header">
+          <button id="btn-exit-lesson" type="button" class="icon-btn" aria-label="Salir de la lección">✕</button>
+          <div class="lesson-progress-track">
+            <div id="lesson-progress-fill" class="lesson-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="lesson-mistakes-pill" title="Fallos en esta lección">
+            <span>❤️</span>
+            <span id="lesson-hearts">3</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta de introducción antes de los ejercicios -->
+        <div id="lesson-intro-card" class="lesson-intro-card hidden">
+          <div class="intro-badge" id="intro-unit-badge">Unidad 1</div>
+          <div class="intro-icon" id="intro-icon">♜</div>
+          <h2 id="intro-title" class="intro-title">La Torre</h2>
+          <p id="intro-text" class="intro-text"></p>
+          <div id="intro-demo-wrap" class="intro-demo-wrap hidden">
+            <div id="intro-demo-board" class="demo-board-box"></div>
+          </div>
+          <div class="intro-tip" id="intro-tip"></div>
+          <button id="btn-start-exercises" type="button" class="btn-3d btn-primary btn-block">¡Empezar práctica!</button>
+        </div>
+
+        <!-- Área activa de ejercicios -->
+        <div id="lesson-stage" class="lesson-stage hidden">
+          <div class="coach-box">
+            <div class="coach-avatar" id="coach-avatar">♞</div>
+            <div class="coach-bubble">
+              <div class="coach-step" id="exercise-counter">Ejercicio 1 de 3</div>
+              <p class="coach-prompt" id="exercise-prompt"></p>
+            </div>
+          </div>
+
+          <div class="board-stage">
+            <div id="lesson-board" class="board-container"></div>
+          </div>
+
+          <!-- Opciones para ejercicios tipo Quiz -->
+          <div id="quiz-options" class="quiz-options hidden"></div>
+
+          <!-- Barra inferior de pista y reinicio -->
+          <div id="lesson-actions" class="lesson-actions">
+            <button id="btn-lesson-hint" type="button" class="btn-3d btn-ghost btn-sm">💡 Pista</button>
+            <button id="btn-lesson-reset" type="button" class="btn-3d btn-ghost btn-sm hidden">↺ Reiniciar</button>
+          </div>
+        </div>
+
+        <!-- Panel de feedback (acierto / error) -->
+        <div id="feedback-sheet" class="feedback-sheet hidden">
+          <div class="feedback-head">
+            <span id="feedback-badge" class="feedback-badge">¡Correcto!</span>
+          </div>
+          <p id="feedback-text" class="feedback-text"></p>
+          <button id="btn-feedback-next" type="button" class="btn-3d btn-block">Continuar</button>
+        </div>
+
+        <!-- Pantalla de lección completada -->
+        <div id="lesson-complete-card" class="lesson-complete-card hidden">
+          <div class="confetti-burst" aria-hidden="true">🎉✨🏆</div>
+          <h2 class="complete-title">¡Lección completada!</h2>
+          <div id="complete-stars" class="complete-stars">★★★</div>
+          <p id="complete-subtitle" class="complete-subtitle"></p>
+          <div class="complete-rewards">
+            <div class="reward-pill">
+              <span class="reward-val" id="reward-xp">+20 XP</span>
+              <span class="reward-lbl">Experiencia</span>
+            </div>
+            <div class="reward-pill">
+              <span class="reward-val" id="reward-streak">🔥 1</span>
+              <span class="reward-lbl">Racha diaria</span>
+            </div>
+          </div>
+          <button id="btn-complete-done" type="button" class="btn-3d btn-primary btn-block">Volver al camino</button>
+        </div>
+      </section>
+
+      <!-- VISTA 3: JUGAR VS MÁQUINA -->
+      <section id="view-play" class="view hidden" aria-label="Jugar contra la máquina">
+        <div class="play-controls-card">
+          <div class="play-row-header">
+            <span class="play-elo-heading">Nivel de la máquina (ELO)</span>
+            <span id="play-player-elo" class="play-elo-pill">Tu ELO: 400</span>
+          </div>
+          <div id="bot-elo-selector" class="elo-grid" role="group" aria-label="Nivel ELO de la máquina"></div>
+          <div id="play-bot-desc" class="play-bot-desc"></div>
+          <div class="play-status-row">
+            <div id="play-turn-badge" class="play-turn-badge">Tu turno (Blancas)</div>
+            <div id="play-material-badge" class="play-material-badge">Igualado</div>
+          </div>
+        </div>
+
+        <div class="board-stage">
+          <div id="play-board" class="board-container"></div>
+        </div>
+
+        <div id="play-hint-banner" class="play-hint-banner hidden"></div>
+
+        <div id="play-moves-ticker" class="play-moves-ticker">Toca una de tus piezas para empezar la partida.</div>
+
+        <div class="play-action-bar">
+          <button id="btn-play-hint" type="button" class="btn-3d btn-ghost btn-sm">💡 Pista</button>
+          <button id="btn-play-undo" type="button" class="btn-3d btn-ghost btn-sm">↩️ Deshacer</button>
+          <button id="btn-play-flip" type="button" class="btn-3d btn-ghost btn-sm">🔄 Color</button>
+          <button id="btn-play-new" type="button" class="btn-3d btn-primary btn-sm">Nueva</button>
+        </div>
+
+        <div id="game-over-modal" class="game-over-banner hidden">
+          <div id="game-over-title" class="game-over-title">¡Partida terminada!</div>
+          <p id="game-over-desc" class="game-over-desc"></p>
+          <button id="btn-game-over-new" type="button" class="btn-3d btn-primary btn-block">Jugar otra partida</button>
+        </div>
+      </section>
+
+      <!-- VISTA 4: PERFIL Y AJUSTES -->
+      <section id="view-profile" class="view hidden" aria-label="Tu perfil y progreso">
+        <div class="profile-hero-card">
+          <div class="profile-avatar">♔</div>
+          <div class="profile-info">
+            <div id="profile-rank-title" class="profile-rank">Peón Novato</div>
+            <div class="profile-level-sub">Nivel <span id="profile-level-num">1</span> · <span id="profile-xp-total">0</span> XP · ELO <span id="profile-elo-badge">400</span></div>
+            <div class="progress-track">
+              <div id="profile-level-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="profile-next-level" class="profile-next-hint"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prof-elo">400</span>
+            <span class="stat-tile-lbl">♟️ ELO actual</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prof-best-elo">400</span>
+            <span class="stat-tile-lbl">⭐ Mejor ELO</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prof-streak">0</span>
+            <span class="stat-tile-lbl">🔥 Racha actual</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prof-best-streak">0</span>
+            <span class="stat-tile-lbl">🏅 Mejor racha</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prof-lessons">0/18</span>
+            <span class="stat-tile-lbl">📚 Lecciones</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val" id="prof-wins">0</span>
+            <span class="stat-tile-lbl">🏆 Partidas ganadas</span>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3 class="card-heading">Preferencias</h3>
+          <label class="setting-row">
+            <span>
+              <strong>Efectos de sonido</strong>
+              <small>Tonos suaves al mover y completar</small>
+            </span>
+            <input type="checkbox" id="toggle-sound" class="switch-input" checked>
+          </label>
+          <label class="setting-row">
+            <span>
+              <strong>Mostrar coordenadas (a-h, 1-8)</strong>
+              <small>Ayuda a leer las casillas del tablero</small>
+            </span>
+            <input type="checkbox" id="toggle-coords" class="switch-input" checked>
+          </label>
+          <label class="setting-row">
+            <span>
+              <strong>Desbloquear todas las lecciones</strong>
+              <small>Accede libremente a cualquier unidad</small>
+            </span>
+            <input type="checkbox" id="toggle-unlock-all" class="switch-input" checked>
+          </label>
+        </div>
+
+        <details class="install-guide-card">
+          <summary class="install-guide-summary">📱 Cómo añadirla como app en tu móvil</summary>
+          <div class="install-guide-body">
+            <p><strong>En Android (Chrome):</strong></p>
+            <ol>
+              <li>Abre la página web de la app en Google Chrome.</li>
+              <li>Toca el menú <strong>⋮</strong> (arriba a la derecha).</li>
+              <li>Pulsa <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla de inicio"</strong>.</li>
+            </ol>
+            <p><strong>En iPhone (Safari):</strong></p>
+            <ol>
+              <li>Abre la página web en <strong>Safari</strong>.</li>
+              <li>Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).</li>
+              <li>Elige <strong>"Añadir a pantalla de inicio"</strong> y pulsa <strong>Añadir</strong>.</li>
+            </ol>
+          </div>
+        </details>
+
+        <button id="btn-reset-progress" type="button" class="btn-3d btn-danger-outline btn-block">Reiniciar todo el progreso</button>
+      </section>
+    </main>
+
+    <!-- Navegación inferior -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-tab active" data-tab="learn">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">Aprender</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="play">
+        <span class="nav-icon">⚔️</span>
+        <span class="nav-label">Jugar</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="profile">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Perfil</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
